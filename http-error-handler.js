@@ -1,5 +1,6 @@
 const httpError = require('./http-error')
 const { ValidationError, ForbiddenError, EmptyResultError, UnauthorizedError } = require('./errors')
+const { safeError } = require('./safe-error')
 
 function httpErrorHandler (req, res, fallbackMessage) {
   return (err) => {
@@ -15,7 +16,9 @@ function httpErrorHandler (req, res, fallbackMessage) {
     if (err instanceof EmptyResultError) {
       return httpError(req, res, 404, null, err.message)
     }
-    console.log(err)
+    // Never log `err` raw: an AxiosError carries the caller's Authorization
+    // header (config.headers + request._header). See safe-error.js.
+    console.log(safeError(err))
     return httpError(req, res, 500, err, fallbackMessage)
   }
 }
